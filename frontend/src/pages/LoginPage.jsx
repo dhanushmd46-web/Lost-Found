@@ -55,6 +55,7 @@ export default function LoginPage() {
           <input
             id="username_or_email"
             className="input"
+            autoComplete="username"
             value={usernameOrEmail}
             onChange={(e) => setUsernameOrEmail(e.target.value)}
             placeholder="Enter username or email"
@@ -70,6 +71,7 @@ export default function LoginPage() {
             id="password"
             type="password"
             className="input"
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Enter your password"

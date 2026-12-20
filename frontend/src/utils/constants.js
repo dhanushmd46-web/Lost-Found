@@ -43,7 +43,10 @@ export function resolveImageUrl(imagePath) {
   if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
     return imagePath;
   }
-  const base = import.meta.env.VITE_API_BASE_URL || '';
+  const base = (import.meta.env.VITE_API_BASE_URL || '')
+    .trim()
+    .replace(/\/+$/, '')
+    .replace(/\/api$/i, '');
   return `${base}${imagePath}`;
 }
 

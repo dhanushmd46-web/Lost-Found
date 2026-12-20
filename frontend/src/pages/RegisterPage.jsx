@@ -85,6 +85,7 @@ export default function RegisterPage() {
             id="full_name"
             name="full_name"
             className="input"
+            autoComplete="name"
             value={form.full_name}
             onChange={handleChange}
             placeholder="Jane Doe"
@@ -100,6 +101,7 @@ export default function RegisterPage() {
             id="username"
             name="username"
             className="input"
+            autoComplete="username"
             value={form.username}
             onChange={handleChange}
             placeholder="janedoe"
@@ -116,6 +118,7 @@ export default function RegisterPage() {
             type="email"
             name="email"
             className="input"
+            autoComplete="email"
             value={form.email}
             onChange={handleChange}
             placeholder="jane@example.com"
