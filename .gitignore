@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+*.db
+*.sqlite
+*.sqlite3
+.env
+backend/app/uploads/*
+!backend/app/uploads/.gitkeep
+
+# Node
+node_modules/
+dist/
+.vite/
+.env.local
