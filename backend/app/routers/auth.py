@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.dependencies import get_current_user
+from app.core.rate_limit import limit_requests
 from app.core.security import create_access_token, hash_password, verify_password
 from app.database import get_db
 from app.models.user import User
@@ -14,7 +15,12 @@ from app.schemas.user import TokenResponse, UserLogin, UserOut, UserProfileUpdat
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
 
-@router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/register",
+    response_model=TokenResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(limit_requests("auth_register", max_requests=10, window_seconds=60))],
+)
 def register(payload: UserRegister, db: Session = Depends(get_db)):
     """Register a new user or the verified initial administrator account."""
     settings = get_settings()
@@ -93,7 +99,11 @@ def register(payload: UserRegister, db: Session = Depends(get_db)):
     return TokenResponse(access_token=token, user=UserOut.model_validate(user))
 
 
-@router.post("/login", response_model=TokenResponse)
+@router.post(
+    "/login",
+    response_model=TokenResponse,
+    dependencies=[Depends(limit_requests("auth_login", max_requests=15, window_seconds=60))],
+)
 def login(payload: UserLogin, db: Session = Depends(get_db)):
     """Authenticate a user by username or email and return a JWT access token."""
     identifier = payload.username_or_email.strip().lower()

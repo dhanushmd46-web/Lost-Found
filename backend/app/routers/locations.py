@@ -3,8 +3,10 @@ import ssl
 from typing import List, Literal, Optional
 
 import httpx
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
+
+from app.core.rate_limit import limit_requests
 
 router = APIRouter(prefix="/api/locations", tags=["Locations & Directions"])
 
@@ -101,7 +103,11 @@ def _format_osrm_instruction(step: dict) -> str:
     return base
 
 
-@router.get("/search", response_model=List[PlaceResult])
+@router.get(
+    "/search",
+    response_model=List[PlaceResult],
+    dependencies=[Depends(limit_requests("location_search", max_requests=30, window_seconds=60))],
+)
 async def search_places(
     q: str = Query(..., min_length=2, max_length=120),
     limit: int = Query(default=6, ge=1, le=10),

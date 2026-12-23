@@ -20,6 +20,7 @@ from app.core.config import get_settings  # noqa: E402
 get_settings.cache_clear()
 
 import app.models  # noqa: E402, F401
+from app.core.rate_limit import rate_limiter  # noqa: E402
 from app.database import Base, get_db  # noqa: E402
 from app.main import app  # noqa: E402
 
@@ -41,6 +42,7 @@ TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engin
 
 @pytest.fixture()
 def db_session():
+    rate_limiter.clear()
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     session = TestingSessionLocal()

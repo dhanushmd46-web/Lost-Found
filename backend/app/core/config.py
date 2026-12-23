@@ -16,20 +16,25 @@ class Settings(BaseSettings):
     ENVIRONMENT: str = "development"
     DEBUG: bool = False
 
-    # Database
+    # Database (SQLite locally or PostgreSQL in production)
     DATABASE_URL: str = f"sqlite:///{(BASE_DIR / 'lost_and_found.db').as_posix()}"
 
     # Security & JWT
     SECRET_KEY: str = ""
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
+    RATE_LIMIT_ENABLED: bool = True
 
     # CORS
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
 
-    # File Uploads
+    # File Uploads (uses Cloudinary in production when all 3 keys are set; local disk fallback otherwise)
     UPLOAD_DIR: str = str(BASE_DIR / "app" / "uploads")
     MAX_UPLOAD_SIZE_MB: int = 5
+    CLOUDINARY_CLOUD_NAME: str = ""
+    CLOUDINARY_API_KEY: str = ""
+    CLOUDINARY_API_SECRET: str = ""
+    CLOUDINARY_FOLDER: str = "lost-and-found"
 
     # Designated Initial Administrator Configuration (must come from env)
     ADMIN_USERNAME: str = "DavidSamson"
@@ -53,6 +58,16 @@ class Settings(BaseSettings):
         case_sensitive=True,
     )
 
+    @field_validator("DATABASE_URL")
+    @classmethod
+    def normalize_database_url(cls, v: str) -> str:
+        url = (v or "").strip()
+        if url.startswith("postgres://"):
+            return "postgresql+psycopg://" + url[len("postgres://") :]
+        if url.startswith("postgresql://") and "+psycopg" not in url:
+            return "postgresql+psycopg://" + url[len("postgresql://") :]
+        return url
+
     @field_validator("SECRET_KEY")
     @classmethod
     def validate_secret_key(cls, v: str, info) -> str:
@@ -71,6 +86,14 @@ class Settings(BaseSettings):
     @property
     def max_upload_bytes(self) -> int:
         return self.MAX_UPLOAD_SIZE_MB * 1024 * 1024
+
+    @property
+    def cloudinary_enabled(self) -> bool:
+        return bool(
+            self.CLOUDINARY_CLOUD_NAME.strip()
+            and self.CLOUDINARY_API_KEY.strip()
+            and self.CLOUDINARY_API_SECRET.strip()
+        )
 
 
 _env_path = BASE_DIR / ".env"

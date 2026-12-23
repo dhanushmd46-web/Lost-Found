@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom';
+import { Link, Outlet } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 
 export default function MainLayout() {
@@ -9,7 +9,13 @@ export default function MainLayout() {
         <Outlet />
       </main>
       <footer className="footer">
-        AI Lost Item Finder • Semantic Matching with Sentence Transformers &amp; Scikit-learn • Secure Ownership Verification
+        <span>
+          AI Lost Item Finder • Semantic Matching with Sentence Transformers &amp; Scikit-learn • Secure Ownership Verification
+        </span>
+        {' • '}
+        <Link to="/safety" style={{ color: 'var(--primary)', fontWeight: 600 }}>
+          Safety, Privacy &amp; Terms
+        </Link>
       </footer>
     </div>
   );
